@@ -122,6 +122,7 @@ public final class MainActivity extends Activity {
         bigButton = addButton(root, "Benchmark local: 1 MiB", v -> benchmark(1048576));
         industrialButton = addButton(root, "Campanha industrial V3: 5 tamanhos + amostras", v -> industrialCampaign());
         shareButton = addButton(root, "Compartilhar recibo em texto", v -> shareReceipt());
+        addButton(root, "Salvar prova local (JSON)", v -> saveDeviceProof());
         addButton(root, "Ver atribuições e licenças completas", v -> showNotices());
         result = new TextView(this);
         result.setTextIsSelectable(true);
@@ -136,8 +137,9 @@ public final class MainActivity extends Activity {
             lastReceipt = msg;
         } catch (LinkageError | RuntimeException e) {
             verified = false;
-            result.setText("FAIL_CLOSED: native loading or KAT failed: " + e.getClass().getSimpleName()
-                + "\n" + environment());
+            lastReceipt = "FAIL_CLOSED: native loading or KAT failed: " + e.getClass().getSimpleName()
+                + "\n" + environment();
+            result.setText(lastReceipt);
         }
         setEnabledForHash(verified);
     }
@@ -155,14 +157,15 @@ public final class MainActivity extends Activity {
         smallButton.setEnabled(on);
         bigButton.setEnabled(on);
         industrialButton.setEnabled(on);
-        shareButton.setEnabled(on && !busy);
+        shareButton.setEnabled(!busy);
     }
 
     private void compareText() {
         if (!verified || busy) return;
         byte[] data = input.getText().toString().getBytes(StandardCharsets.UTF_8);
         if (data.length > MAX_BYTES) {
-            result.setText("BLOCKED: payload exceeds 1 MiB UTF-8"); return;
+            lastReceipt = "BLOCKED: payload exceeds 1 MiB UTF-8\n" + environment();
+            result.setText(lastReceipt); return;
         }
         try {
             StringBuilder b = new StringBuilder("TRIPLE_DIGEST_COMPARE\n");
@@ -180,7 +183,8 @@ public final class MainActivity extends Activity {
             lastReceipt = b.toString();
             result.setText(lastReceipt);
         } catch (RuntimeException | LinkageError e) {
-            result.setText("BLOCKED: " + e.getClass().getSimpleName());
+            lastReceipt = "BLOCKED: " + e.getClass().getSimpleName() + "\n" + environment();
+            result.setText(lastReceipt);
         }
     }
 
@@ -297,7 +301,7 @@ public final class MainActivity extends Activity {
                 receipt = resultText
                     + "EFFECTIVE_PROCESS_BITS=" + (is64 ? 64 : 32) + "\n"
                     + "EFFECTIVE_PROCESS_ABI_CANDIDATE=" + actualAbi + "\n"
-                    + "APK_SHA256=TOKEN_VAZIO_MATCH_WITH_CI_ARTIFACT\n"
+                    + "APK_SHA256=SEE_LOCAL_DEVICE_EVIDENCE_JSON\n"
                     + "ENVIRONMENT_SNAPSHOTS=OBSERVED_NOT_CONTROLLED\n"
                     + environment();
             } catch (RuntimeException | LinkageError e) {
@@ -318,8 +322,29 @@ public final class MainActivity extends Activity {
         }, "rmr-bench-v3").start();
     }
 
+    private void saveDeviceProof() {
+        if (busy) return;
+        final String snapshot = lastReceipt;
+        busy = true;
+        setEnabledForHash(false);
+        new Thread(() -> {
+            String status;
+            try {
+                status = DeviceEvidence.capture(this, snapshot, verified);
+            } catch (Exception | LinkageError e) {
+                status = "DEVICE_EVIDENCE_BLOCKED=" + e.getClass().getSimpleName();
+            }
+            final String message = status;
+            runOnUiThread(() -> {
+                busy = false;
+                result.setText(snapshot + "\n\n" + message);
+                setEnabledForHash(verified);
+            });
+        }, "rmr-device-evidence").start();
+    }
+
     private void shareReceipt() {
-        if (lastReceipt == null || !verified || busy) return;
+        if (lastReceipt == null || busy) return;
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
         send.putExtra(Intent.EXTRA_TEXT, lastReceipt);
