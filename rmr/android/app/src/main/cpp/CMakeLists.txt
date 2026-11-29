@@ -73,3 +73,13 @@ endfunction()
 
 add_comparison_provider(officialhash "${BLAKE3_OFFICIAL}/c" RMR_COMPARE_OFFICIAL)
 add_comparison_provider(forkhash "${BLAKE3_REPO}/c" RMR_COMPARE_FORK)
+
+# Android 15: 16 KiB PT_LOAD alignment for the 64-bit JNI artifacts.
+# This is a linker/packaging delta, not a change to the BLAKE3 core.
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    foreach(provider officialhash forkhash rmrhash)
+        target_link_options(${provider} PRIVATE
+            "-Wl,-z,max-page-size=16384"
+            "-Wl,-z,common-page-size=16384")
+    endforeach()
+endif()

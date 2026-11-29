@@ -8,6 +8,7 @@ def officialSha = System.getenv('B3_UPSTREAM_SHA') ?: 'TOKEN_VAZIO'
 android {
     namespace 'io.rafaelia.rmrhash'
     compileSdk 36
+    ndkVersion '27.2.12479018'
 
     defaultConfig {
         applicationId 'io.rafaelia.rmrhash'

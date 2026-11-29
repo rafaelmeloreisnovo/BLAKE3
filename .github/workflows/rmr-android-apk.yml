@@ -134,7 +134,8 @@ jobs:
           for notice in OFFICIAL_LICENSE_A2 OFFICIAL_LICENSE_A2LLVM OFFICIAL_LICENSE_CC0 LICENSE_RMR THIRD_PARTY_NOTICES_RAFAELIA.md PROVENANCE.txt; do
             unzip -Z1 "$apk" | grep -Fx "assets/$notice"
           done
-          "$ANDROID_SDK_ROOT/build-tools/36.0.0/zipalign" -c -p 4 "$apk"
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "$apk"
+          python3 rmr/android/tests/check_arm64_page_alignment.py "$apk"
           "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose "$apk"
           mkdir -p "$RUNNER_TEMP/rmr-abi"
           for abi in armeabi-v7a arm64-v8a; do
