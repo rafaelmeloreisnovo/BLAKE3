@@ -13,6 +13,38 @@ The correct technical framing is:
 
 This repository should not be described by a single average score. A single score hides the difference between cryptographic semantics, compiler behavior, build reproducibility, runtime dispatch, optional parallel recursion, binary-size geometry, and RAFAELIA custody metadata.
 
+## Open use and standards status
+
+The upstream BLAKE3 implementation is available under any one of the following
+existing license alternatives, as specified in `Cargo.toml`:
+
+- [CC0 1.0 Universal](LICENSE_CC0)
+- [Apache License 2.0](LICENSE_A2)
+- [Apache License 2.0 with LLVM exceptions](LICENSE_A2LLVM)
+
+SPDX: `CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception`.
+
+Anyone may use, study, compile, modify, integrate and redistribute the covered
+BLAKE3 implementation, including for commercial, academic, institutional and
+government purposes, under the terms of the chosen license. No additional
+project-specific approval, signature, fee, field-of-use restriction or
+RAFAELIA/RMR authorization is required for those upstream rights. Preserve
+applicable license notices and third-party rights.
+
+The legacy RMR adapter under [RMR Module License](rmr/LICENSE_RMR) has its own
+existing permissive grant. Separately licensed RMR Portable files, FiberHaga
+and other independent material retain their respective terms; this statement
+does not relicense them or impose their restrictions on upstream BLAKE3.
+See [the provenance map](rmr/PROVENIENCE.md).
+
+BLAKE3 is a publicly specified cryptographic hash, not a NIST-approved
+FIPS 180-4 or FIPS 202 hash. This fork aims for transparent documentation,
+official test-vector compatibility and reproducible verification; this is
+not a claim of NIST approval, CAVP validation or FIPS 140 module certification.
+Use an approved algorithm in an approved configuration where a governing
+policy requires one. See [NIST hash functions](https://csrc.nist.gov/projects/hash-functions)
+and [NIST secure hashing validation](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/secure-hashing).
+
 ## Upstream BLAKE3 summary
 
 BLAKE3 is a cryptographic hash function that is:
