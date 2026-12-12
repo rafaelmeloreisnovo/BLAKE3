@@ -13,7 +13,7 @@ The correct technical framing is:
 
 This repository should not be described by a single average score. A single score hides the difference between cryptographic semantics, compiler behavior, build reproducibility, runtime dispatch, optional parallel recursion, binary-size geometry, and RAFAELIA custody metadata.
 
-## Open use and standards status
+## Open-source licensing, openSUSE packaging reference and NIST standards
 
 The upstream BLAKE3 implementation is available under any one of the following
 existing license alternatives, as specified in `Cargo.toml`:
@@ -36,6 +36,11 @@ existing permissive grant. Separately licensed RMR Portable files, FiberHaga
 and other independent material retain their respective terms; this statement
 does not relicense them or impose their restrictions on upstream BLAKE3.
 See [the provenance map](rmr/PROVENIENCE.md).
+
+The independent [openSUSE Build Service](https://build.opensuse.org/) lists
+BLAKE3 in openSUSE:Factory. Its [accepted-license guidance](https://en.opensuse.org/openSUSE:Accepted_licences)
+is a packaging reference, not a software license or endorsement of this fork.
+This fork has not been submitted to or validated by openSUSE.
 
 BLAKE3 is a publicly specified cryptographic hash, not a NIST-approved
 FIPS 180-4 or FIPS 202 hash. This fork aims for transparent documentation,
